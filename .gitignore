@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+uploads/
+.env
+.env.*
+*.log
+备份/
+.DS_Store
+Thumbs.db

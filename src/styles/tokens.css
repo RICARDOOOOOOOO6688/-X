@@ -1,0 +1,15 @@
+:root {
+  --night-0: #0a1120;
+  --night-1: #111c31;
+  --night-2: #1d2a46;
+  --dusk: #3b3f63;
+  --sand: #e9c39a;
+  --sand-deep: #ddb083;
+  --star: #fff3da;
+  --violet: #a6b0dd;
+  --text: #eef2fa;
+  --text-dim: #a4b1c8;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --glass: rgba(17, 25, 43, 0.78);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
