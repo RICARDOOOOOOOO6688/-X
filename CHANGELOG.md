@@ -274,6 +274,45 @@ Compress-Archive -Path src,package.json,vite.config.js,index.html -DestinationPa
 
 ---
 
+### v0.5.0 — 2026-11-30 — 后端与内容管理系统（Express + SQLite + 控制端）
+
+- **动了什么**
+  - 新增（后端）：`server/app.js`、`config.js`、`index.js`、`db/{database.js,schema.sql,seed.js}`、`routes/{index,auth,articles,adminArticles,uploads,importDocx}.js`、`middleware/auth.js`、`services/{authService,articleService}.js`、`scripts/addAdmin.js`
+  - 新增（工程）：`scripts/dev.mjs`（前后端同启）、`.env.example`、`.gitignore`
+  - 新增（前端）：`src/modules/admin/`（`index.js`、`AdminLayout`、`AdminLogin`、`AdminArticles`、`AdminArticleEdit`、`admin.css`）
+  - 新增：`src/modules/education/pages/EducationArticle.vue`
+  - 修改：`src/core/plugin-registry.js`（注册 admin、新增 `nav:false`、导出 `publicPlugins`）
+  - 修改：`src/App.vue`（公共导航改用 `publicPlugins`、admin 隐藏公共壳、页脚 V0.5）、`src/modules/home/pages/HomePage.vue`（改用 `publicPlugins`）
+  - 修改：`src/services/api/client.js`（`apiGet/apiSend/apiUpload/apiImportDocx`，携带 Cookie）
+  - 重写：`src/modules/education/pages/EducationPage.vue`（改为读接口）；`education/index.js`（加 `/education/:id`）
+  - 修改：`package.json`（0.4.4→0.5.0；`start` 前后端同启、新增 `serve`、`add-admin`；新增 express/multer/wangEditor/dompurify/mammoth 依赖）、`vite.config.js`（`/api`、`/uploads` 代理）、`README.md`
+- **为什么**：把纯前端原型升级为可上公网的内容管理系统；新增 Express + SQLite、多管理员 Session、文章 CRUD、封面/docx 上传、富文本、docx 导入；首页水彩与视差效果保持不变
+- **数据与接口**
+  - 表：`admins`、`sessions`、`articles`、`article_attachments`
+  - 公开：`GET /api/articles`（仅已发布）、`GET /api/articles/:id`、`/uploads/*`
+  - 管理：`/api/auth/{login,logout,me}`、`/api/admin/articles`（增删改查）、`/api/upload`、`/api/admin/import/docx`
+  - 安全：scrypt 口令、随机 token 仅存哈希、httpOnly + SameSite=Lax（生产 Secure）、登录限流 8 次/15 分钟、上传按文件头白名单 + UUID 命名 + 大小限制、安全响应头、前台 DOMPurify 净化
+- **怎么验证**
+  - `npm run build` 通过；公共包 119.60 kB，管理端懒加载 chunk（编辑页含编辑器 817.75 kB）
+  - 后端：`/api/health` 200；未登录访问 `/admin` 跳 `/admin/login`；`admin/admin12345` 登录 200、`me` 200、登出后 401；草稿/发布/删除接口通过；公开列表只含已发布
+  - 上传：webp 200、docx 200（中文文件名正确）、错误类型 415、未登录 401；`/uploads` 图片 200，docx 带 `Content-Disposition: attachment`
+  - 无头 Edge 1280×900：登录页/文章列表/wangEditor 编辑页渲染正常；UI 新建并发布后公众端可见（已清理）
+  - 公众端：`/education` 列表 3 篇（种子），`/education/:id` 详情正常；DOMPurify 测试中 `<script>`、`onerror`、`javascript:` 均被移除，`window.__xss` 未触发
+  - docx 导入：模版 docx → 约 4722 字符 HTML（含表格），图片落 `uploads/`；非 docx 415
+  - `npm audit`：10 个 moderate 全部来自 wangEditor/i18next，后端依赖无告警
+- **已知问题 / 遗留**
+  - `node:sqlite` 仍为实验特性，要求 Node ≥ 22.5；生产建议固定 Node 24
+  - 仅提供命令行 `add-admin` 加管理员，暂无管理员管理界面
+  - wangEditor 依赖链 10 个 moderate（i18next DoS），`audit fix --force` 会破坏版本，暂不升级
+  - docx 导入复杂排版（合并单元格、浮动图片等）会降级
+  - 登录限流为单进程内存；多实例部署需外部存储
+  - 未实现 CSRF Token（依赖 SameSite=Lax + JSON 请求）；HTTPS 需部署时由 Caddy/Nginx 提供
+  - 封面/正文图片未压缩；文章列表未分页、无搜索
+  - 未接入自动化测试，当前为手工 + 无头浏览器冒烟
+- **回退**：`git reset --hard v0.4.4`（基线 tag）；或停用 `admin` 插件并还原前端改动、删除 `server/ data/ uploads/` 与新增依赖
+
+---
+
 ## 记录模板（复制到 `## 记录` 下方使用）
 
 ### vX.Y.Z — YYYY-MM-DD — 一句话标题
@@ -290,7 +329,7 @@ Compress-Archive -Path src,package.json,vite.config.js,index.html -DestinationPa
 ## 当前待定
 
 - 首页视觉基调：已定为**温和暮色星野**（v0.3.0），后续在此基调上微调
-- 是否初始化 git 仓库并按版本打 tag（未做，只写了方法；建议现在就做，v0.2.0 已无法原样退回）
-- `scale.js`、`test.js` 去留（未定，目前不影响构建）
-- 是否引入图片/插画素材（当前全 CSS+SVG，无图）
+- git 已初始化，迁移前基线 tag `v0.4.4`；`v0.5.0` 为后端与内容管理系统
+- `scale.js`、`test.js` 仍未接入构建，留待初筛模块
+- 后台图片压缩、文章分页/搜索、管理员管理界面、正式 HTTPS 部署待后续处理
 

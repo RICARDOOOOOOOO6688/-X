@@ -1,9 +1,9 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import { enabledPlugins } from "../../../core/plugin-registry";
+import { publicPlugins } from "../../../core/plugin-registry";
 import SpaceBackground from "../../../shared/components/SpaceBackground.vue";
 
-const navNodes = enabledPlugins.map((plugin, index, list) => ({
+const navNodes = publicPlugins.map((plugin, index, list) => ({
   ...plugin,
   x: 14 + (index * 68) / Math.max(1, list.length - 1),
   y: index % 2 === 0 ? 40 : 62,
@@ -13,7 +13,7 @@ const linePoints = [{ x: 4, y: 66 }, ...navNodes, { x: 96, y: 34 }]
   .map((node) => `${node.x},${node.y}`)
   .join(" ");
 
-const moduleCards = enabledPlugins.filter((plugin) => plugin.id !== "home");
+const moduleCards = publicPlugins.filter((plugin) => plugin.id !== "home");
 
 const stats = [
   {
