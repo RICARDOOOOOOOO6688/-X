@@ -96,21 +96,40 @@
 
 采用：
 
-- Vue 3
-- Vite
-- Vue Router
-- JavaScript
-- CSS
-- 后续按需要引入 Pinia
-- 后端暂缓，预留 API 接口层
+- 前端：Vue 3 + Vite + Vue Router + JavaScript + CSS
+- 后端：Express 5 + SQLite（Node 内置 `node:sqlite`，要求 Node ≥ 22.5，推荐 24）
+- 控制端：隐藏路由 `/admin`（`nav:false`，不进入公共导航）
+- 富文本：wangEditor；DOCX 导入：Mammoth.js；文章渲染净化：DOMPurify
+- 登录：多管理员 + Session（httpOnly Cookie，密码 scrypt 哈希）
+- 依赖按需引入，暂不引入 Pinia
 
-当前采用前后端分离的设计思想，但第一阶段只开发前端。
+开发启动：`npm start` 会启动 Vite（默认 5180）并在**同一进程内**启动 Express（3001）：
+- 3001 已被占用时自动复用已有后端，不会再因残留进程导致启动失败
+- 端口被占用时 Vite 会自动换端口，浏览器打开的地址以终端输出为准
+- 也可分终端：`npm run server`（仅后端）+ `npm run dev`（仅前端）
+
+生产：`npm run build` 后 `npm run serve`（Express 同时托管 `dist`、`/api`、`/uploads`）。
 
 数据来源：
 
-- 初期：本地 JSON 数据及静态内容。
-- 后续：通过统一 API 服务连接后端。
-- 不允许业务页面直接依赖数据库或硬编码后端请求地址。
+- 内容与管理员数据：SQLite（`data/app.db`），上传文件在 `uploads/`
+- 前端统一通过 `src/services/api/` 访问接口，页面不得直接拼后端地址或依赖数据库
+- 首次启动自动写入初始管理员与 3 篇种子科普文章（仅当表为空）
+
+后端接口（前缀 `/api`）：
+
+- `GET /health`
+- `POST /auth/login`、`POST /auth/logout`、`GET /auth/me`
+- 公开：`GET /articles`（仅 published）、`GET /articles/:id`
+- 管理（需登录）：`/admin/articles` 增删改查、`POST /upload`、`POST /admin/import/docx`
+- 静态：`/uploads/*`（docx 强制 `Content-Disposition: attachment`）
+
+安全要求（公网必须遵守）：
+
+- 生产必须通过环境变量设置强口令，仓库内不得提交 `.env`
+- 生产启用 `NODE_ENV=production`（Secure Cookie、trust proxy）并走 HTTPS
+- 上传按文件头白名单 + UUID 命名 + 大小限制；前台富文本必须经 DOMPurify 净化
+- `data/` 与 `uploads/` 定期备份
 
 ## 四、核心架构原则：插件式模块化
 
@@ -118,35 +137,46 @@
 
 每个业务功能都应当是一个相对独立的插件。
 
-建议目录结构：
+建议目录结构（当前实际结构，v0.5.0 起）：
 
 ```text
-src/
-├── core/
-│   ├── router/
-│   ├── plugin-registry.js
-│   └── layout/
+网站/
+├── server/                 # Express 后端
+│   ├── app.js              # 中间件、静态托管、SPA 回退
+│   ├── index.js            # 生产/独立启动
+│   ├── config.js           # 路径与环境变量
+│   ├── db/                 # database.js / schema.sql / seed.js
+│   ├── routes/             # auth / articles / adminArticles / upload / importDocx
+│   ├── services/           # authService / articleService
+│   ├── middleware/         # requireAuth 等
+│   └── scripts/            # addAdmin.js
 │
-├── modules/
-│   ├── home/
-│   ├── screening/
-│   ├── education/
-│   ├── referral/
-│   └── ...
+├── data/                   # SQLite 文件（.gitignore，勿提交）
+├── uploads/                # 图片与 docx（.gitignore，勿提交）
+├── dist/                   # 构建产物（.gitignore）
 │
-├── shared/
-│   ├── components/
-│   ├── utils/
-│   └── styles/
+├── src/
+│   ├── core/
+│   │   ├── router.js
+│   │   └── plugin-registry.js
+│   │
+│   ├── modules/
+│   │   ├── home/
+│   │   ├── screening/
+│   │   ├── education/      # 列表 + 详情，读接口
+│   │   ├── referral/
+│   │   └── admin/          # 控制端（登录/文章列表/编辑），懒加载
+│   │
+│   ├── shared/components/  # 通用组件（SpaceBackground、NoticeBox）
+│   ├── services/api/       # client.js：apiGet / apiSend / apiUpload / apiImportDocx
+│   ├── config/scenes.js
+│   ├── styles/
+│   ├── assets/images/scenes/
+│   └── main.js
 │
-├── services/
-│   └── api/
-│
-├── config/
-│
-├── styles/
-│
-└── main.js
+├── index.html
+├── vite.config.js          # /api、/uploads 代理；开发时内嵌 Express
+└── package.json
 ```
 
 ### 插件必须满足以下约定
@@ -166,6 +196,7 @@ src/
 - id：唯一标识
 - name：模块名称
 - enabled：是否启用
+- nav：是否进入公共导航与首页（缺省为是；控制端设为 `false`）
 - routes：模块提供的路由
 
 后续如果需要，可以扩展插件权限、菜单、依赖关系和生命周期。
@@ -225,55 +256,32 @@ src/
 
 ## 七、当前开发阶段
 
-目前项目处于早期原型开发阶段。
+当前阶段：**v0.5.1**，已完成从纯前端原型到「Vue 3 + Express + SQLite + 多管理员内容管理系统」的迁移。
 
-现有技术路线已经确定：
+已完成：
 
-- Vue 3 + Vite
-- Vue Router
-- JavaScript
-- 插件式模块注册
-- 暂无后端
+- 网站基础框架、插件注册、模块启停、路由、移动端适配
+- 首页沉浸式水彩视觉与视差（未因后端迁移改动）
+- 科普模块数据化：列表/详情读接口，DOMPurify 净化，附件下载
+- 后端：Express + SQLite、多管理员 Session 登录、文章 CRUD、封面/docx 上传、docx 导入正文
+- 控制端：`/admin` 登录、文章列表、wangEditor 编辑、草稿/发布
+- 工程：git 基线（tag `v0.4.4`）、`.gitignore`、`.env.example`、安全响应头、`add-admin` 命令
 
-开发优先级：
+下一步优先级：
 
-**第一阶段：网站基础框架**
+**初筛模块（待量表授权与规则核实）**
 
-- 建立统一布局
-- 完善导航
-- 实现插件注册机制
-- 实现模块启用与停用
-- 实现路由管理
-- 完成移动端适配
+- 整理量表数据结构，与页面/评分/解释分离
+- 完成答题页、状态管理、可测试评分逻辑、结果页
 
-**第二阶段：初筛模块**
+**就医指导模块**
 
-- 整理量表数据结构
-- 完成答题页面
-- 实现答题状态管理
-- 实现可测试的评分逻辑
-- 完成结果页面
+- 就诊准备、科室介绍、医疗资源结构（信息须核实来源）
 
-**第三阶段：科普模块**
+**控制端增强**
 
-- 完成文章分类
-- 完成文章列表
-- 完成文章详情
-- 实现本地内容管理
-
-**第四阶段：就医指导模块**
-
-- 完成就诊准备页面
-- 完成科室介绍
-- 建立医疗资源信息结构
-
-**第五阶段：整合与测试**
-
-- 功能测试
-- 模块独立性测试
-- 移动端测试
-- 页面性能检查
-- 部署上线
+- 管理员管理界面、图片压缩、文章分页/搜索
+- CSRF Token、正式 HTTPS 部署与备份策略
 
 ## 八、与 Coding Agent 协作的要求
 

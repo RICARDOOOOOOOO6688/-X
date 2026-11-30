@@ -313,6 +313,24 @@ Compress-Archive -Path src,package.json,vite.config.js,index.html -DestinationPa
 
 ---
 
+### v0.5.1 — 2026-11-30 — 修复启动失败：开发环境改为单进程内嵌后端
+
+- **动了什么**
+  - 修改：`vite.config.js`——新增 `embeddedApi` 插件（`apply: "serve"`），开发时在同一 Vite 进程内启动 Express；若 3001 已有后端则打印「复用已有后端」并跳过
+  - 修改：`package.json`——`start` 恢复为 `vite --port 5180 --open`；版本 0.5.0→0.5.1
+  - 删除：`scripts/dev.mjs`（双进程启动脚本）
+  - 修改：`AGENTS.md`（技术架构、目录结构、插件 `nav`、当前阶段）、`README.md`（启动说明）
+- **为什么**：上一版 `npm start` 用双进程脚本；上一次会话遗留的 `npm run serve` 仍占用 3001，新后端 `EADDRINUSE`，脚本随即停掉前端，表现为「启动不了」。改为单进程内嵌后端并支持端口复用，避免残留进程阻断启动
+- **怎么验证**
+  - 无遗留进程时 `npm run dev -- --port 5180`：**同一个 pid** 同时监听 3001/5180；`/` 200，`/api/articles` 经 Vite 代理 200（3 篇）
+  - 先 `npm run server` 再启动前端：终端打印「端口 3001 已在运行，复用已有后端」，代理 `/api/health` 200
+  - 结束进程后 3001、5180 均释放
+  - `npm run build` 通过
+- **已知问题 / 遗留**：若 3001 上是旧版本后端，开发时会复用而不会自动重启，需要时先关闭再启动；Vite 自动换端口时以终端输出地址为准
+- **回退**：`git reset --hard v0.5.0`（恢复双进程脚本与 `--strictPort`）
+
+---
+
 ## 记录模板（复制到 `## 记录` 下方使用）
 
 ### vX.Y.Z — YYYY-MM-DD — 一句话标题
