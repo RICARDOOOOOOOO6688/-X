@@ -63,14 +63,41 @@ export function listPublished() {
     .map((row) => rowToArticle(row, false));
 }
 
-export function listAll(status) {
-  const valid = status === "draft" || status === "published" ? status : null;
-  const rows = valid
-    ? db
-        .prepare("SELECT * FROM articles WHERE status = ? ORDER BY updated_at DESC")
-        .all(valid)
-    : db.prepare("SELECT * FROM articles ORDER BY updated_at DESC").all();
-  return rows.map((row) => rowToArticle(row, false));
+export function listAll({ status, q, page = 1, pageSize = 10 } = {}) {
+  const clauses = [];
+  const params = [];
+
+  if (status === "draft" || status === "published") {
+    clauses.push("status = ?");
+    params.push(status);
+  }
+
+  const keyword = typeof q === "string" ? q.trim() : "";
+  if (keyword) {
+    clauses.push("(title LIKE ? OR summary LIKE ? OR category LIKE ?)");
+    const like = `%${keyword}%`;
+    params.push(like, like, like);
+  }
+
+  const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+  const total = db
+    .prepare(`SELECT COUNT(*) AS total FROM articles ${where}`)
+    .get(...params).total;
+
+  const size = Math.min(100, Math.max(1, Number(pageSize) || 10));
+  const current = Math.max(1, Number(page) || 1);
+  const offset = (current - 1) * size;
+
+  const rows = db
+    .prepare(`SELECT * FROM articles ${where} ORDER BY updated_at DESC LIMIT ? OFFSET ?`)
+    .all(...params, size, offset);
+
+  return {
+    items: rows.map((row) => rowToArticle(row, false)),
+    total: Number(total),
+    page: current,
+    pageSize: size,
+  };
 }
 
 function saveAttachments(articleId, attachments) {

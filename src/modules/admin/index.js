@@ -9,6 +9,16 @@ async function requireAuth(to) {
   }
 }
 
+async function requireSuper(to) {
+  try {
+    const { admin } = await apiGet("/api/auth/me");
+    if (admin.role !== "super") return { name: "admin-articles" };
+    return true;
+  } catch {
+    return { name: "admin-login", query: { next: to.fullPath } };
+  }
+}
+
 export default {
   id: "admin",
   name: "管理",
@@ -28,6 +38,13 @@ export default {
       component: () => import("./pages/AdminArticles.vue"),
       meta: { admin: true },
       beforeEnter: requireAuth,
+    },
+    {
+      path: "/admin/admins",
+      name: "admin-admins",
+      component: () => import("./pages/AdminAdmins.vue"),
+      meta: { admin: true },
+      beforeEnter: requireSuper,
     },
     {
       path: "/admin/articles/new",

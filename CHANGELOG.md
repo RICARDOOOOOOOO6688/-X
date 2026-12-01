@@ -359,6 +359,37 @@ Compress-Archive -Path src,package.json,vite.config.js,index.html -DestinationPa
 
 ---
 
+### v0.7.0 — 2026-11-30 — 控制端完善：管理员管理、图片压缩、文章分页搜索
+
+- **动了什么**
+  - 新增：`server/services/adminService.js`、`server/routes/admins.js`；`routes/index.js` 挂载 `/api/admin/admins`（`requireAuth` + `requireSuper`）
+  - 修改：`server/services/articleService.js`——`listAll` 支持 `q/status/page/pageSize`，返回 `{ items, total, page, pageSize }`
+  - 修改：`server/routes/adminArticles.js`——文章列表接收搜索/分页参数
+  - 修改：`src/services/api/client.js`——`apiUpload` 前把大于 300KB 的图片用 canvas 压成 webp（≤1600 宽，q0.82），gif/小图不变
+  - 修改：`src/modules/admin/index.js`——新增 `/admin/admins` 路由与 `requireSuper` 守卫
+  - 修改：`AdminLayout.vue`——超级管理员显示「管理员管理」入口
+  - 新增：`src/modules/admin/pages/AdminAdmins.vue`——列表、新增、改角色、启停、重置密码、删除
+  - 重写：`AdminArticles.vue`——搜索框、状态筛选、分页
+  - 修改：`admin.css`（工具栏/分页/表单/角色下拉）、`README.md`、`package.json` 0.6.0→0.7.0、`App.vue` 页脚 V0.7
+- **为什么**：控制端看不到/管不了管理员；文章多了不好查找；上传图片偏大
+- **安全与规则**
+  - 仅 `super` 可访问管理员接口；不能停用/删除当前登录账号；不能修改自己的角色；至少保留一名启用中的超级管理员
+  - 重置密码或停用会清理该账号的登录会话（重置自己的密码除外）
+  - 图片压缩在浏览器端完成，不新增依赖；docx 导入的图片不经过该压缩
+- **怎么验证**
+  - API：super 列表 1 人；新增 `admin_t` 201、重名 400；`admin_t` 登录 200 但访问 `/api/admin/admins` 403；self 改角色 400；重置密码后新密码登录 200；删除 200
+  - 搜索/分页：`q=注意` 命中 1 篇；`pageSize=2` 返回 `total=3 / items=2`
+  - 无头 Edge 1280×900：super 可见「管理员管理」入口，页面 1 行 + 新增表单；文章页有搜索/状态/分页（共 3 条 · 第 1/1 页），搜索「注意」得 1 行
+  - 压缩：2000×1400 PNG 1,925,896 B → webp 986,500 B（约 −49%），上传后可访问 200
+  - 控制台 0 报错；`npm run build` 通过；`node test.js` 仍通过
+- **已知问题 / 遗留**
+  - 图片压缩仅前端、仅大于 300KB 的位图；docx 内图片与直接调用接口的图片不压缩
+  - 分页固定每页 10 条，未做每页条数选择；搜索为 LIKE，未建索引/全文检索
+  - 角色仅 `super/admin` 两级，无更细粒度权限
+- **回退**：`git reset --hard v0.6.0`
+
+---
+
 ## 记录模板（复制到 `## 记录` 下方使用）
 
 ### vX.Y.Z — YYYY-MM-DD — 一句话标题

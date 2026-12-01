@@ -34,6 +34,9 @@ async function logout() {
       <nav class="admin-nav">
         <RouterLink :to="{ name: 'admin-articles' }">文章管理</RouterLink>
         <RouterLink :to="{ name: 'admin-article-new' }">新建文章</RouterLink>
+        <RouterLink v-if="admin && admin.role === 'super'" :to="{ name: 'admin-admins' }">
+          管理员管理
+        </RouterLink>
       </nav>
       <div class="admin-user">
         <span v-if="admin">{{ admin.displayName }}</span>

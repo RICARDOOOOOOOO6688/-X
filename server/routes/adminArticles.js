@@ -31,7 +31,8 @@ function validate(data, partial) {
 }
 
 router.get("/", (req, res) => {
-  res.json({ items: listAll(req.query.status) });
+  const { status, q, page, pageSize } = req.query;
+  res.json(listAll({ status, q, page: Number(page), pageSize: Number(pageSize) }));
 });
 
 router.get("/:id", (req, res) => {

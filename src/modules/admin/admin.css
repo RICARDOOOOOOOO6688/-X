@@ -255,7 +255,8 @@
 }
 
 .admin-field input,
-.admin-field textarea {
+.admin-field textarea,
+.admin-field select {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid #d7dce8;
@@ -267,7 +268,8 @@
 }
 
 .admin-field input:focus,
-.admin-field textarea:focus {
+.admin-field textarea:focus,
+.admin-field select:focus {
   outline: none;
   border-color: #6d7fc4;
   box-shadow: 0 0 0 3px rgba(109, 127, 196, 0.15);
@@ -343,6 +345,77 @@
   justify-content: flex-end;
   gap: 10px;
   padding-top: 8px;
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.admin-toolbar input,
+.admin-toolbar select {
+  padding: 9px 12px;
+  border: 1px solid #d7dce8;
+  border-radius: 9px;
+  background: #fff;
+  color: #1c2436;
+  font: inherit;
+  font-size: 14px;
+}
+
+.admin-toolbar input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.admin-toolbar input:focus,
+.admin-toolbar select:focus {
+  outline: none;
+  border-color: #6d7fc4;
+  box-shadow: 0 0 0 3px rgba(109, 127, 196, 0.15);
+}
+
+.admin-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.admin-pager-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-card {
+  margin-bottom: 24px;
+  padding: 22px 24px;
+  border: 1px solid #e6e9f1;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-create h2 {
+  margin: 0 0 16px;
+  color: #1d2a46;
+  font-size: 17px;
+}
+
+.admin-create .admin-row {
+  margin-bottom: 14px;
+}
+
+.admin-role-select {
+  padding: 6px 10px;
+  border: 1px solid #d7dce8;
+  border-radius: 8px;
+  background: #fff;
+  color: #26314a;
+  font: inherit;
+  font-size: 13px;
 }
 
 .admin-login {
@@ -427,5 +500,14 @@
 
   .admin-actions {
     flex-direction: column;
+  }
+
+  .admin-toolbar {
+    flex-direction: column;
+  }
+
+  .admin-pager {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
