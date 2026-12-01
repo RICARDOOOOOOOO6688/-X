@@ -1,11 +1,11 @@
 node_modules/
-dist/
-data/
-uploads/
+/dist/
+/data/
+/uploads/
 .env
 .env.*
 !.env.example
 *.log
-备份/
+/备份/
 .DS_Store
 Thumbs.db
