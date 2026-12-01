@@ -422,6 +422,24 @@ Compress-Archive -Path src,package.json,vite.config.js,index.html -DestinationPa
 
 ---
 
+### v0.8.0 — 2026-12-01 — 初筛 / 就医入口免责声明弹窗
+
+- **动了什么**
+  - 新增：`src/shared/components/DisclaimerGate.vue`——固定悬浮弹窗，内容区可滚动，需勾选同意后点「进入」
+  - 修改：`src/modules/screening/pages/ScreeningPage.vue`——进入前显示「初筛辅助 · 免责声明」，同意后才渲染答题/结果
+  - 重写：`src/modules/referral/pages/ReferralPage.vue`——进入前显示「就医指导 · 免责声明」，同意后才渲染模块内容
+  - 修改：`package.json` 0.7.2→0.8.0、`src/App.vue` 页脚 V0.8
+- **为什么**：在初筛与就医指导入口增加明确的免责声明与知情同意，符合医疗类项目的合规与提示要求
+- **怎么验证**
+  - `npm run build` 通过
+  - 无头 Edge 1280×900：`/screening` 弹窗出现、正文可滚动（`scrollHeight > clientHeight`）、未勾选时按钮禁用、模块内容未渲染；勾选后按钮可用，点「进入」弹窗消失、答题卡出现；`/referral` 同样流程正常；控制台 0 报错
+- **已知问题 / 遗留**
+  - 同意状态仅在当前页面有效，离开后再次进入需重新勾选（未做会话记忆）
+  - 弹窗未做焦点陷阱；移动端未单独实测（样式已适配）
+- **回退**：`git reset --hard v0.7.2`
+
+---
+
 ## 记录模板（复制到 `## 记录` 下方使用）
 
 ### vX.Y.Z — YYYY-MM-DD — 一句话标题

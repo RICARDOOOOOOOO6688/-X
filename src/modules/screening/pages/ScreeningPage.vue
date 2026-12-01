@@ -8,6 +8,7 @@ import {
   MEDICAL_ADVICE,
   SCREENING_DISCLAIMER,
 } from "../data/interpretation.js";
+import DisclaimerGate from "../../../shared/components/DisclaimerGate.vue";
 
 const options = SCALE_OPTIONS;
 const total = TOTAL_QUESTIONS;
@@ -15,6 +16,7 @@ const total = TOTAL_QUESTIONS;
 const answers = ref(Array(total).fill(null));
 const current = ref(0);
 const phase = ref("quiz");
+const accepted = ref(false);
 const confirming = ref(false);
 const error = ref("");
 const result = ref(null);
@@ -79,6 +81,39 @@ function restart() {
 </script>
 
 <template>
+  <DisclaimerGate
+    v-if="!accepted"
+    title="初筛辅助 · 免责声明"
+    @accept="accepted = true"
+  >
+    <p>
+      本模块使用 SNAP-IV 26 项（家长版）问卷，帮助家长初步整理对孩子的日常观察，
+      <strong>不是医学诊断</strong>，也不能替代专业医生的评估。
+    </p>
+    <p><strong>请了解以下几点：</strong></p>
+    <ul>
+      <li>筛查结果不等于诊断，本平台不提供确诊结论。</li>
+      <li>结果仅反映本次作答情况，不代表孩子的全部表现。</li>
+      <li>不同孩子的表现差异较大，请结合多场景长期观察。</li>
+      <li>如相关表现持续存在并影响学习、生活或人际交往，建议到正规医疗机构进一步评估。</li>
+      <li>请依据孩子近期真实情况作答，不必刻意选择“更严重”或“更轻”的选项。</li>
+      <li>原型阶段不收集真实儿童身份信息，作答仅用于生成当次结果。</li>
+    </ul>
+    <p>
+      本平台当前未启用任何风险等级或阈值判定；结果页只展示各维度均分，供与医生沟通时参考。
+    </p>
+    <p><strong>关于量表：</strong></p>
+    <p>
+      量表版本、适用年龄、填写者与授权信息仍在核实中；核实完成前不会给出风险等级或诊断性结论。
+    </p>
+    <p><strong>紧急情况：</strong></p>
+    <p>
+      若孩子出现自伤、攻击、严重情绪或行为问题等紧急情况，请及时联系监护人或前往正规医疗机构，不要仅依赖本问卷。
+    </p>
+    <p>点击下方勾选并进入，即表示你已理解并同意以上说明。</p>
+  </DisclaimerGate>
+
+  <template v-else>
   <section class="module-heading">
     <div class="eyebrow">MODULE 01</div>
     <h1>初筛辅助</h1>
@@ -169,6 +204,7 @@ function restart() {
       <RouterLink class="screen-btn" to="/education">了解相关知识</RouterLink>
     </div>
   </div>
+  </template>
 </template>
 
 <style scoped>
