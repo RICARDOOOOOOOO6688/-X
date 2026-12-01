@@ -408,19 +408,33 @@ onBeforeUnmount(() => {
 
 .line {
   display: block;
-  animation: rise 1.15s var(--ease-out) both;
+  background: linear-gradient(
+    100deg,
+    #e9f0ff 0%,
+    #f6e7c9 16%,
+    #e9c39a 32%,
+    #d7c4ef 50%,
+    #aebdf0 68%,
+    #f6e7c9 84%,
+    #e9f0ff 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation:
+    rise 1.15s var(--ease-out) both,
+    title-flow 16s linear infinite,
+    title-twinkle 6s ease-in-out infinite;
+  will-change: background-position, filter;
 }
 
 .line-1 {
-  color: var(--text);
   animation-delay: 1.15s;
 }
 
 .line-2 {
-  color: transparent;
-  background: linear-gradient(96deg, #f4e3c6, var(--sand) 42%, #b9a4d0 96%);
-  -webkit-background-clip: text;
-  background-clip: text;
   animation-delay: 1.32s;
 }
 
@@ -711,7 +725,28 @@ onBeforeUnmount(() => {
     transform: translateY(110px);
     opacity: 0;
   }
-}@media (max-width: 899px) {
+}
+
+@keyframes title-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes title-twinkle {
+  0%,
+  100% {
+    filter: brightness(0.96) saturate(1);
+  }
+  50% {
+    filter: brightness(1.12) saturate(1.12);
+  }
+}
+
+@media (max-width: 899px) {
   .curtain {
     animation-duration: 0.85s;
   }

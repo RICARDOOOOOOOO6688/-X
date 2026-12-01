@@ -440,6 +440,16 @@ Compress-Archive -Path src,package.json,vite.config.js,index.html -DestinationPa
 
 ---
 
+### v0.8.1 — 2026-12-01 — 首页主标题流光与星闪
+
+- **动了什么**：`src/modules/home/pages/HomePage.vue` 的 `.line` 改为多色渐变文字，新增 `title-flow`（背景位移 16s 循环，呈流动色彩）与 `title-twinkle`（brightness/saturate 6s 呼吸，呈星光闪动）；两行分别延迟 1.15s / 1.32s；`prefers-reduced-motion` 下沿用原有 `animation: none` 关闭；版本 0.8.0→0.8.1
+- **为什么**：用户希望首页标题像星星一样有明暗变化、字里呈现流动色彩
+- **怎么验证**：`npm run build` 通过；无头 Edge 1280×900 首屏标题正常显示、渐变可见、控制台 0 报错；静态截图无法体现动态，动画由 CSS 关键帧驱动
+- **已知问题 / 遗留**：动态效果需在浏览器中查看；若觉得闪烁过强，可调低 `title-twinkle` 的 `brightness` 上限（1.12 → 1.06 左右）
+- **回退**：`git reset --hard v0.8.0`
+
+---
+
 ## 记录模板（复制到 `## 记录` 下方使用）
 
 ### vX.Y.Z — YYYY-MM-DD — 一句话标题
