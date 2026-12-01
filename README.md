@@ -71,7 +71,7 @@ npm run dev      # 前端，端口 5173
 
 ### Render 部署
 
-- **Start Command 必须是 `npm run serve`**（不要用 `npm start`，那是本地 Vite 开发服务器）
+- Start Command：默认的 `npm start` 或 `npm run serve` 均可——检测到 Render/生产环境会自动运行 Express（监听 `0.0.0.0:$PORT`）；本地 `npm start` 仍是 Vite 开发服务器
 - Build Command：`npm run build`
 - 环境变量：`NODE_ENV=production`、`ADMIN_PASSWORD=强密码`、`ADMIN_USERNAME=admin`（可选）
 - Node 版本需 ≥ 22.5（使用内置 `node:sqlite`），可在 Render 设 `NODE_VERSION`（如 `22.11.0` 或 `24.x`）

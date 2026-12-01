@@ -406,6 +406,22 @@ Compress-Archive -Path src,package.json,vite.config.js,index.html -DestinationPa
 
 ---
 
+### v0.7.2 — 2026-12-01 — Render 默认 start 自动切生产
+
+- **动了什么**
+  - 新增：`scripts/start.mjs`——检测 `RENDER` 或 `NODE_ENV=production` 时直接运行 Express，否则拉起 Vite 开发服务器
+  - 修改：`package.json`——`start` 改为 `node scripts/start.mjs`；0.7.1→0.7.2
+  - 修改：`README.md`——Render 的 Start Command 用默认 `npm start` 也可
+- **为什么**：Render 默认 Start Command 是 `npm run start`，之前该命令是 Vite 开发服务器（只绑 localhost:5180），导致 Render 扫描不到 0.0.0.0 端口
+- **行为**
+  - Render/生产：`npm start` → Express，监听 `0.0.0.0:$PORT`
+  - 本地：`npm start` → `vite --port 5180 --open`（同以前）
+- **怎么验证**：`RENDER=1 NODE_ENV=production PORT=4102 ADMIN_PASSWORD=... npm start` → 输出 `[server] listening on 0.0.0.0:4102`，自动建管理员与种子，`/api/health` 200
+- **部署仍需要**：`ADMIN_PASSWORD`（生产必填）、Node ≥ 22.5；Render 临时磁盘会导致 `data/`、`uploads/` 每次部署清空
+- **回退**：`git reset --hard v0.7.1`
+
+---
+
 ## 记录模板（复制到 `## 记录` 下方使用）
 
 ### vX.Y.Z — YYYY-MM-DD — 一句话标题
