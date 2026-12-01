@@ -331,6 +331,34 @@ Compress-Archive -Path src,package.json,vite.config.js,index.html -DestinationPa
 
 ---
 
+### v0.6.0 — 2026-11-30 — 儿童初筛模块（SNAP-IV 26 项答题流程）
+
+- **动了什么**
+  - 新增：`src/modules/screening/data/questions.js`（26 题、9/9/8 分组，ESM）
+  - 新增：`src/modules/screening/data/options.js`（0～3 分选项）
+  - 新增：`src/modules/screening/data/scoring.js`（纯函数计分；`UNVERIFIED_CUTOFFS` 仅保存、未启用）
+  - 新增：`src/modules/screening/data/interpretation.js`（免责说明、就医建议、维度范围）
+  - 重写：`src/modules/screening/pages/ScreeningPage.vue`（逐题答题、进度条、上一题/下一题、必答校验、答案保留、提交确认、结果页）
+  - 重写：`test.js` 为 ESM；用 `vm` 加载原始 `scale.js` 做数值对照
+  - 修改：`package.json` 0.5.1→0.6.0；`src/App.vue` 页脚 V0.5→V0.6；`AGENTS.md` 当前阶段
+  - 保留：根目录 `scale.js` 不改，仅作对照基准
+- **为什么**：把 `/screening` 占位页升级为可运行的 SNAP-IV 26 项（家长版）基础答题模块；按 AGENTS.md 不启用任何风险阈值与等级
+- **关键约束**
+  - 题目文字、原始顺序、9/9/8 分组、0～3 分选项均照搬 `scale.js`，未改动
+  - `1.67 / 1.0` 仅以 `UNVERIFIED_CUTOFFS` 保存，不参与计算或展示
+  - 结果只显示三维度均分、作答完整性、筛查非诊断说明与就医建议
+- **怎么验证**
+  - `node test.js`：通过（26 题；分组 9/9/8；选项 0～3；8 组作答与原 `scale.js` 的 sum/mean/flagged 数值一致；非法/缺失输入抛错；结果无 level）
+  - 无头 Edge 1280×900：每题 4 个选项；上一题后答案保留（选中值 2）；未作答点“下一题”提示「请先选择一项再继续」；连续作答 26 题后出现确认；确认后三维度均分 1.33 / 1.44 / 1.50，完整性 26/26；页面不含“高风险/中风险/低风险/确诊/疑似”；控制台 0 报错
+  - `npm run build` 通过（75 modules）
+- **已知问题 / 遗留**
+  - 量表版本、适用年龄、填写者、中文版授权、阈值依据仍待核实，阈值未启用
+  - 未做作答结果保存/导出，也未做年龄/监护人信息校验
+  - 根目录 `scale.js` 保留为对照基准，后续可移入测试夹具
+- **回退**：`git reset --hard v0.5.1`
+
+---
+
 ## 记录模板（复制到 `## 记录` 下方使用）
 
 ### vX.Y.Z — YYYY-MM-DD — 一句话标题

@@ -40,7 +40,7 @@ const route = useRoute();
     </main>
 
     <footer v-if="!route.meta.immersive && !route.meta.admin" class="site-footer">
-      <span>智护童心 · 原型 V0.5</span>
+      <span>智护童心 · 原型 V0.6</span>
       <span>本平台提供健康科普与初筛辅助，不提供医学诊断。</span>
     </footer>
   </div>
