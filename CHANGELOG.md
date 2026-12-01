@@ -390,6 +390,22 @@ Compress-Archive -Path src,package.json,vite.config.js,index.html -DestinationPa
 
 ---
 
+### v0.7.1 — 2026-11-30 — 部署修复：Render 生产启动
+
+- **动了什么**
+  - 修改：`server/index.js`——先可选加载 `.env`；动态导入 app/config；`listen(PORT, "0.0.0.0")`
+  - 修改：`package.json`——`serve` 改为 `node server/index.js`（去掉 `--env-file-if-exists`，兼容更多 Node）；0.7.0→0.7.1
+  - 修改：`README.md`——新增 Render 部署说明（Start Command / 环境变量 / 临时磁盘）
+- **为什么**：Render 误用 `npm run start`（Vite 开发服务器，绑 `localhost:5180`）导致端口检测失败；生产未设 `ADMIN_PASSWORD` 触发种子报错
+- **怎么验证**：模拟生产（`NODE_ENV=production` + `ADMIN_PASSWORD` + `PORT=4100` + 空 `DATA_DIR`/`UPLOAD_DIR`）→ 监听 `0.0.0.0:4100`，自动创建管理员并写入 3 篇种子，`/api/health` 200，登录 200
+- **部署要点（Render）**
+  - Start Command 改成 `npm run serve`（不要用 `npm start`）
+  - 环境变量：`NODE_ENV=production`、`ADMIN_PASSWORD=强密码`、`ADMIN_USERNAME`（可选），Node 版本 ≥ 22.5
+  - Render 默认磁盘为临时：`data/`、`uploads/` 每次部署会清空；需持久化请挂载磁盘并设 `DATA_DIR`/`UPLOAD_DIR`
+- **回退**：`git reset --hard v0.7.0`
+
+---
+
 ## 记录模板（复制到 `## 记录` 下方使用）
 
 ### vX.Y.Z — YYYY-MM-DD — 一句话标题

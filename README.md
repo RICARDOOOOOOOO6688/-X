@@ -69,6 +69,14 @@ npm run dev      # 前端，端口 5173
 5. 用 Caddy / Nginx 把 HTTPS 域名反代到 `127.0.0.1:3001`。
 6. 确保 `data/` 与 `uploads/` 落在持久化磁盘，并定期备份。
 
+### Render 部署
+
+- **Start Command 必须是 `npm run serve`**（不要用 `npm start`，那是本地 Vite 开发服务器）
+- Build Command：`npm run build`
+- 环境变量：`NODE_ENV=production`、`ADMIN_PASSWORD=强密码`、`ADMIN_USERNAME=admin`（可选）
+- Node 版本需 ≥ 22.5（使用内置 `node:sqlite`），可在 Render 设 `NODE_VERSION`（如 `22.11.0` 或 `24.x`）
+- ⚠️ Render 默认磁盘是**临时**的：`data/`（SQLite）与 `uploads/` 会在每次部署/重启后清空。要长期保存内容，需挂载 Render Disk 并设置 `DATA_DIR`、`UPLOAD_DIR` 指向该磁盘（或改用外部数据库/对象存储）
+
 ### 环境变量
 
 | 变量 | 说明 | 默认 |
